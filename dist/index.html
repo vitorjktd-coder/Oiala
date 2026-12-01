@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0715" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="NEON // VAULT — a fluid rooftop parkour runner. Shift lanes, vault obstacles, slide the skyline."
+    />
+    <title>NEON // VAULT — Rooftop Parkour</title>
+    <script type="module" crossorigin src="/assets/index-BFeaTDUQ.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BUcDiUHV.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="NEON VAULT rooftop parkour game"></canvas>
+
+      <div class="fx fx-vignette" aria-hidden="true"></div>
+      <div class="fx fx-grain" aria-hidden="true"></div>
+      <div class="fx fx-speed" id="speed-fx" aria-hidden="true"></div>
+      <div class="fx fx-flash" id="flash-fx" aria-hidden="true"></div>
+
+      <div id="loading" class="loading">
+        <div class="loading__mark">NV</div>
+        <p class="loading__eyebrow">BOOTING SKYLINE</p>
+        <div class="loading__track"><span id="loading-bar"></span></div>
+        <p class="loading__status" id="loading-status">Waking the city…</p>
+      </div>
+
+      <section id="hud" class="hud is-hidden" aria-label="Run heads-up display">
+        <div class="hud__top">
+          <div class="hud__brand">
+            <span class="brand-slash">//</span>
+            <span>NEON VAULT</span>
+          </div>
+          <div class="hud__actions">
+            <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle sound">
+              <span class="sound-on">SOUND ON</span><span class="sound-off">SOUND OFF</span>
+            </button>
+            <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause game">PAUSE</button>
+          </div>
+        </div>
+
+        <div class="hud__score">
+          <span class="hud__label">SCORE</span>
+          <strong id="score-value">0</strong>
+          <div class="hud__sub">
+            <span><i class="dot dot-pink"></i><span id="distance-value">0</span> M</span>
+            <span><i class="dot dot-cyan"></i><span id="shard-value">0</span> SHARDS</span>
+          </div>
+        </div>
+
+        <div id="combo" class="combo is-hidden">
+          <span id="combo-value">x2</span>
+          <small>FLOW</small>
+          <div class="combo__bar"><i id="combo-bar"></i></div>
+        </div>
+
+        <div class="hud__right">
+          <div class="power" id="power-shield">
+            <span class="power__glyph">◇</span>
+            <span class="power__copy"><b>DEFLECTOR</b><small id="shield-time">READY</small></span>
+          </div>
+          <div class="power" id="power-boost">
+            <span class="power__glyph">⌁</span>
+            <span class="power__copy"><b>SURGE</b><small id="boost-time">READY</small></span>
+          </div>
+        </div>
+
+        <div class="hud__bottom">
+          <div class="velocity">
+            <span class="hud__label">VELOCITY</span>
+            <div class="velocity__row">
+              <strong id="speed-value">42</strong><span>KM/H</span>
+            </div>
+            <div class="velocity__track"><i id="speed-bar"></i></div>
+          </div>
+          <div class="hint-strip">
+            <span><kbd>A</kbd><kbd>D</kbd> SHIFT</span>
+            <span><kbd>SPACE</kbd> VAULT</span>
+            <span><kbd>S</kbd> SLIDE</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="countdown" class="countdown" aria-hidden="true"></div>
+
+      <section id="start-screen" class="screen start-screen" aria-label="Start screen">
+        <div class="start-screen__scrim" aria-hidden="true"></div>
+        <header class="topbar">
+          <a class="logo" href="#" aria-label="Neon Vault">
+            <span class="logo__mark">NV</span>
+            <span class="logo__copy">NEON<br />VAULT</span>
+          </a>
+          <div class="topbar__meta">
+            <span>ROOFTOP PARKOUR</span>
+            <span class="topbar__live"><i></i> LIVE FEED 04:21</span>
+          </div>
+        </header>
+
+        <div class="hero">
+          <p class="eyebrow"><span></span> AFTER HOURS / SECTOR 09</p>
+          <h1 class="title" data-text="NEON VAULT">
+            <span>NEON</span>
+            <em>VAULT</em>
+          </h1>
+          <p class="hero__lede">
+            The skyline is a playground. Find your line, vault the grid, and keep the
+            city beneath your feet.
+          </p>
+
+          <div class="hero__actions">
+            <button id="start-btn" class="cta" type="button">
+              <span>START RUN</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h12M13 6l6 6-6 6" />
+              </svg>
+            </button>
+            <div class="best">
+              <span>PERSONAL BEST</span>
+              <strong id="menu-best">000,000</strong>
+            </div>
+          </div>
+
+          <div class="controls-card">
+            <span class="controls-card__label">CONTROLS</span>
+            <div class="control">
+              <span class="keys"><kbd>A</kbd><kbd>D</kbd></span>
+              <span>SHIFT LINE</span>
+            </div>
+            <div class="control">
+              <span class="keys"><kbd>W</kbd><kbd>SPACE</kbd></span>
+              <span>VAULT / DOUBLE JUMP</span>
+            </div>
+            <div class="control">
+              <span class="keys"><kbd>S</kbd></span>
+              <span>POWER SLIDE</span>
+            </div>
+            <div class="control">
+              <span class="keys"><kbd>ESC</kbd></span>
+              <span>PAUSE</span>
+            </div>
+            <p class="touch-copy">ON TOUCH: SWIPE TO MOVE · TAP TO JUMP</p>
+          </div>
+        </div>
+
+        <div class="start-screen__foot">
+          <p class="credit">
+            STARING <b>KAIA</b> · CHARACTER BY
+            <a href="https://sketchfab.com/cristopher.faundez" target="_blank" rel="noreferrer">CRIS</a>
+            · <a href="/models/runner.glb.attribution.json" target="_blank" rel="noreferrer">CC BY 4.0</a>
+          </p>
+          <p class="build-tag">BUILD 1.0.0 · WEBGL</p>
+        </div>
+      </section>
+
+      <section id="pause-screen" class="screen modal-screen is-hidden" aria-label="Paused">
+        <div class="modal-card pause-card">
+          <p class="eyebrow"><span></span> RUN SUSPENDED</p>
+          <h2>PAUSED</h2>
+          <p class="modal-card__copy">Catch your breath. The roof isn't going anywhere.</p>
+          <div class="modal-card__actions">
+            <button id="resume-btn" class="cta cta-small" type="button">
+              <span>RESUME</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" /></svg>
+            </button>
+            <button id="quit-btn" class="ghost-btn" type="button">END RUN</button>
+          </div>
+          <div class="modal-card__rule"></div>
+          <p class="modal-card__meta">SPACE / ESC TO RESUME</p>
+        </div>
+      </section>
+
+      <section id="gameover-screen" class="screen modal-screen is-hidden" aria-label="Run over">
+        <div class="modal-card over-card">
+          <p class="eyebrow eyebrow-red"><span></span> SIGNAL LOST</p>
+          <h2 id="over-title">RUN OVER</h2>
+          <p class="modal-card__copy" id="over-copy">The skyline always wins the first round.</p>
+
+          <div class="results">
+            <div class="result result-major">
+              <span>FINAL SCORE</span>
+              <strong id="final-score">0</strong>
+            </div>
+            <div class="result">
+              <span>DISTANCE</span>
+              <strong><b id="final-distance">0</b><small>M</small></strong>
+            </div>
+            <div class="result">
+              <span>SHARDS</span>
+              <strong id="final-shards">0</strong>
+            </div>
+            <div class="result">
+              <span>BEST FLOW</span>
+              <strong id="final-combo">x1</strong>
+            </div>
+          </div>
+
+          <p id="new-best" class="new-best is-hidden">NEW PERSONAL BEST</p>
+
+          <div class="modal-card__actions">
+            <button id="again-btn" class="cta cta-small" type="button">
+              <span>RUN AGAIN</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M13 6l6 6-6 6" /></svg>
+            </button>
+            <button id="home-btn" class="ghost-btn" type="button">BACK TO TITLE</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="mobile-controls" class="mobile-controls is-hidden" aria-hidden="true">
+        <button data-act="left" type="button" aria-label="Shift left">‹</button>
+        <button data-act="jump" class="mobile-controls__jump" type="button" aria-label="Jump">VAULT</button>
+        <button data-act="right" type="button" aria-label="Shift right">›</button>
+        <button data-act="slide" class="mobile-controls__slide" type="button" aria-label="Slide">SLIDE</button>
+      </div>
+
+      <div id="rotate-hint" class="rotate-hint">
+        <span>↻</span>
+        <p>Turn your phone upright for the full skyline.</p>
+      </div>
+    </div>
+  </body>
+</html>
