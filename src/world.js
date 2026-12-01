@@ -156,14 +156,14 @@ export class RooftopWorld {
       surge: new THREE.MeshStandardMaterial({
         color: 0xffb1d0,
         emissive: 0xff2b86,
-        emissiveIntensity: 3.6,
+        emissiveIntensity: 2.2,
         metalness: 0.25,
         roughness: 0.25,
       }),
       shield: new THREE.MeshStandardMaterial({
         color: 0xb3fff7,
         emissive: 0x2fe8d4,
-        emissiveIntensity: 3.0,
+        emissiveIntensity: 2.0,
         metalness: 0.25,
         roughness: 0.28,
       }),
@@ -486,11 +486,13 @@ export class RooftopWorld {
       this.updatePlatformPickups(platform);
       for (const obstacle of platform.obstacles) {
         const worldZ = platform.group.position.z + obstacle.localZ;
-        if (worldZ > 1.65) obstacle.group.visible = false;
+        // Hide a cleared obstacle as soon as it slips behind the runner. Letting
+        // it drift toward the chase camera fills the frame with giant signage.
+        if (worldZ > 0.3) obstacle.group.visible = false;
       }
       for (const pickup of platform.pickups) {
         const worldZ = platform.group.position.z + pickup.localZ;
-        if (worldZ > 2.35) pickup.group.visible = false;
+        if (worldZ > 0.35) pickup.group.visible = false;
       }
       if (platform.group.position.z - platform.length / 2 > TRACK_CLEAR_BEHIND) {
         this.removePlatform(platform);
@@ -902,13 +904,13 @@ export class RooftopWorld {
           map: kind === "surge" ? this.glowTextures.pink : this.glowTextures.green,
           color: kind === "surge" ? 0xff4b9a : 0x69ffe9,
           transparent: true,
-          opacity: 0.75,
+          opacity: 0.5,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
-          toneMapped: false,
+          toneMapped: true,
         })
       );
-      glow.scale.set(2.1, 2.1, 1);
+      glow.scale.set(1.55, 1.55, 1);
       group.add(glow);
     }
 

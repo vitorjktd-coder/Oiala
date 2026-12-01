@@ -227,7 +227,7 @@ export class Game {
 
     this.ui.setLoading(0.18, "Loading Kaia…");
     try {
-      await this.character.load("/models/runner.glb", (progress) => {
+      await this.character.load(`${import.meta.env.BASE_URL}models/runner.glb`, (progress) => {
         this.ui.setLoading(0.18 + progress * 0.62, "Loading Kaia… " + Math.round(progress * 100) + "%");
       });
     } catch (error) {
@@ -841,22 +841,15 @@ export class Game {
     }
 
     if (this.state === "countdown") {
+      // A short, readable dolly-in from behind. It frames the line ahead and
+      // settles into the chase camera before control is handed to the player.
       const eased = easeOutCubic(clamp(this.cameraBlend, 0, 1));
-      const angle = Math.PI * (1 - eased);
-      const radius = 4.6;
-      this._cameraTarget.set(
-        Math.sin(angle) * radius + this.player.x * 0.1 * eased,
-        1.95 + eased * 1.0,
-        Math.cos(angle) * radius
-      );
-      this._lookTarget.set(
-        1.5 * (1 - eased) + this.player.x * 0.2 * eased,
-        1.03 + (1.06 - 1.03) * eased,
-        -4.9 * eased
-      );
+      const sway = Math.sin(this.time * 1.4) * 0.035 * (1 - eased);
+      this._cameraTarget.set(this.player.x * 0.12 + sway, 2.85 - eased * 0.35, 5.7 - eased * 1.35);
+      this._lookTarget.set(this.player.x * 0.16, 1.1, -5.2);
       this.camera.position.copy(this._cameraTarget);
       this.cameraLook.lerp(this._lookTarget, 1 - Math.exp(-12 * dt));
-      this.camera.fov = damp(this.camera.fov, 45 + eased * 13, 7, dt);
+      this.camera.fov = damp(this.camera.fov, 50 + eased * 4, 7, dt);
       this.camera.updateProjectionMatrix();
       this.camera.lookAt(this.cameraLook);
       return;

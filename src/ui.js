@@ -90,6 +90,7 @@ export class UI {
     this.pauseScreen.classList.add("is-hidden");
     this.gameoverScreen.classList.add("is-hidden");
     this.mobileControls.classList.add("is-hidden");
+    this.mobileControls.setAttribute("aria-hidden", "true");
     this.countdownEl.textContent = "";
     this.menuBest.textContent = formatNumber(bestScore);
     this.speedFx.classList.remove("is-on");
@@ -102,23 +103,29 @@ export class UI {
     this.pauseScreen.classList.add("is-hidden");
     this.gameoverScreen.classList.add("is-hidden");
     this.mobileControls.classList.toggle("is-hidden", !this.isTouch);
+    this.mobileControls.setAttribute("aria-hidden", String(!this.isTouch));
     this.menuBest.textContent = formatNumber(this.game.bestScore);
   }
 
   showPause() {
     this.pauseScreen.classList.remove("is-hidden");
     this.hud.classList.add("is-hidden");
+    this.mobileControls.classList.add("is-hidden");
+    this.mobileControls.setAttribute("aria-hidden", "true");
   }
 
   hidePause() {
     this.pauseScreen.classList.add("is-hidden");
     this.hud.classList.remove("is-hidden");
+    this.mobileControls.classList.toggle("is-hidden", !this.isTouch);
+    this.mobileControls.setAttribute("aria-hidden", String(!this.isTouch));
   }
 
   showGameOver(stats) {
     this.gameoverScreen.classList.remove("is-hidden");
     this.hud.classList.add("is-hidden");
     this.mobileControls.classList.add("is-hidden");
+    this.mobileControls.setAttribute("aria-hidden", "true");
     this.speedFx.classList.remove("is-on");
     this.finalScore.textContent = formatNumber(stats.score);
     this.finalDistance.textContent = formatNumber(stats.distance);
