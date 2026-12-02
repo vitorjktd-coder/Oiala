@@ -319,8 +319,8 @@ export class ChunLiRig {
     // Hand targets: two-bone IK keeps the guard readable and anatomical.
     if (!attacking) {
       if (title) {
-        this.poseArm('L', [0.34, 1.08, 0.25], [1, -0.2, -0.25]);
-        this.poseArm('R', [-0.32, 1.2, 0.2], [-1, -0.12, -0.2]);
+        this.poseArm('L', [0.34, 1.06, 0.25], [1, -0.2, -0.25]);
+        this.poseArm('R', [-0.36, 1.47, 0.2], [-1, -0.12, -0.2]);
       } else {
         const bobGuard = Math.sin(t * 1.9) * 0.012;
         this.poseArm('L', [0.2, 1.48 + bobGuard, 0.33], [1, -0.28, -0.2]);

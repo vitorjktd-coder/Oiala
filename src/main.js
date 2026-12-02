@@ -229,18 +229,131 @@ const enemyGeo = {
   ring: new THREE.RingGeometry(0.7, 0.8, 40),
   pad: new THREE.SphereGeometry(0.16, 12, 8),
 };
+function makeOniFaceTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 320;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 256, 320);
+
+  // Deep sockets and narrow, luminous eyes.
+  for (const side of [-1, 1]) {
+    const ex = 128 + side * 52;
+    ctx.save();
+    ctx.translate(ex, 122);
+    ctx.rotate(side * 0.16);
+    ctx.fillStyle = '#080306';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 35, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = '#ff244f';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#ff3d63';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 20, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#43000f';
+    ctx.beginPath();
+    ctx.ellipse(side * 2, 2, 4, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,238,220,.8)';
+    ctx.beginPath();
+    ctx.arc(side * -6, -1, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Painted brow.
+    ctx.strokeStyle = '#e02a4d';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(128 + side * 24, 94);
+    ctx.quadraticCurveTo(128 + side * 54, 82, 128 + side * 84, 99);
+    ctx.stroke();
+
+    // Cheek slash.
+    ctx.strokeStyle = 'rgba(214,39,70,.8)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(128 + side * 84, 160);
+    ctx.quadraticCurveTo(128 + side * 94, 178, 128 + side * 88, 196);
+    ctx.stroke();
+  }
+
+  // Forehead sigil.
+  ctx.save();
+  ctx.translate(128, 58);
+  ctx.shadowColor = '#ff2d52';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = '#ff4168';
+  ctx.beginPath();
+  ctx.moveTo(0, -16); ctx.lineTo(10, 0); ctx.lineTo(0, 16); ctx.lineTo(-10, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Nose bridge.
+  ctx.strokeStyle = 'rgba(35,8,13,.8)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(128, 140);
+  ctx.quadraticCurveTo(122, 166, 128, 174);
+  ctx.quadraticCurveTo(135, 166, 132, 160);
+  ctx.stroke();
+
+  // Wide oni grin with fangs.
+  ctx.fillStyle = '#080306';
+  ctx.beginPath();
+  ctx.moveTo(70, 218);
+  ctx.quadraticCurveTo(128, 206, 186, 218);
+  ctx.quadraticCurveTo(174, 252, 128, 256);
+  ctx.quadraticCurveTo(82, 252, 70, 218);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f5e5c8';
+  for (let i = 0; i < 6; i++) {
+    const x = 82 + i * 18;
+    const down = i % 2 === 0;
+    ctx.beginPath();
+    if (down) {
+      ctx.moveTo(x, 214);
+      ctx.lineTo(x + 9, 214);
+      ctx.lineTo(x + 4.5, 231);
+    } else {
+      ctx.moveTo(x, 249);
+      ctx.lineTo(x + 9, 249);
+      ctx.lineTo(x + 4.5, 235);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,61,99,.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(70, 218);
+  ctx.quadraticCurveTo(128, 206, 186, 218);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 const sharedEnemy = {
   body: new THREE.MeshStandardMaterial({ color: 0x0b101a, roughness: 0.5, metalness: 0.45, emissive: 0x110916, emissiveIntensity: 0.3 }),
   cloak: new THREE.MeshStandardMaterial({ color: 0x050912, roughness: 0.95, transparent: true, opacity: 0.94, side: THREE.DoubleSide }),
   metal: new THREE.MeshStandardMaterial({ color: 0x171a27, roughness: 0.3, metalness: 0.82, emissive: 0x170b21, emissiveIntensity: 0.55 }),
-  bone: new THREE.MeshStandardMaterial({ color: 0xb49a7d, roughness: 0.58, metalness: 0.04, emissive: 0x2c0c14, emissiveIntensity: 0.24 }),
-  socket: new THREE.MeshBasicMaterial({ color: 0x0b0508 }),
-  fang: new THREE.MeshBasicMaterial({ color: 0xf4e4c9 }),
-  horn: new THREE.MeshStandardMaterial({ color: 0x3a2228, roughness: 0.42, metalness: 0.18, emissive: 0x4d101c, emissiveIntensity: 0.45 }),
+  bone: new THREE.MeshStandardMaterial({ color: 0x8d715a, roughness: 0.72, metalness: 0.03, emissive: 0x220a10, emissiveIntensity: 0.16 }),
+  face: new THREE.MeshBasicMaterial({ map: makeOniFaceTexture(), transparent: true, depthWrite: false, side: THREE.DoubleSide }),
+  horn: new THREE.MeshStandardMaterial({ color: 0xa87c60, roughness: 0.5, metalness: 0.08, emissive: 0x3d0d16, emissiveIntensity: 0.35 }),
   eye: new THREE.MeshBasicMaterial({ color: 0xff4168 }),
   glow: new THREE.MeshBasicMaterial({ color: 0xff3f6b, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
   scarf: new THREE.MeshBasicMaterial({ color: 0xa92349, transparent: true, opacity: 0.72, side: THREE.DoubleSide }),
 };
+const sharedEnemyMats = new Set(Object.values(sharedEnemy));
+const sharedEnemyGeos = new Set([enemyGeo.ring]);
 
 class Enemy {
   constructor(x, z, wave) {
@@ -284,60 +397,24 @@ class Enemy {
     this.group.add(wire);
     this.wire = wire;
 
-    // Porcelain oni mask: a flatter, darker face with deep eye sockets and
-    // fangs so it reads as a mask rather than a blank egg at gameplay distance.
+    // Porcelain oni mask with a crisp painted face. The face is a single
+    // transparent plane so the expression survives at gameplay distance.
     const mask = new THREE.Mesh(new THREE.SphereGeometry(0.195, 20, 14), sharedEnemy.bone);
     mask.scale.set(0.94, 1.16, 0.34);
     mask.position.set(0, 1.22, 0.255);
     mask.castShadow = true;
     this.group.add(mask);
     this.mask = mask;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.345, 0.43), sharedEnemy.face);
+    face.position.set(0, 1.222, 0.338);
+    this.group.add(face);
+    this.face = face;
     for (const sx of [-1, 1]) {
       const horn = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.24, 6), sharedEnemy.horn);
       horn.position.set(sx * 0.13, 1.45, 0.16);
       horn.rotation.z = sx * -0.42;
       this.group.add(horn);
     }
-    for (const sx of [-0.062, 0.062]) {
-      const socket = new THREE.Mesh(enemyGeo.eye, sharedEnemy.socket);
-      socket.scale.set(3.1, 3.6, 1);
-      socket.position.set(sx, 1.253, 0.331);
-      socket.rotation.z = sx > 0 ? -0.17 : 0.17;
-      this.group.add(socket);
-      const eye = new THREE.Mesh(enemyGeo.eye, sharedEnemy.eye);
-      eye.scale.set(2.2, 0.85, 1);
-      eye.position.set(sx, 1.252, 0.341);
-      eye.rotation.z = sx > 0 ? -0.17 : 0.17;
-      this.group.add(eye);
-    }
-    for (const sx of [-1, 1]) {
-      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.016, 0.012), sharedEnemy.eye);
-      brow.position.set(sx * 0.067, 1.307, 0.329);
-      brow.rotation.z = sx * -0.38;
-      this.group.add(brow);
-    }
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.105, 0.042, 0.014), sharedEnemy.socket);
-    mouth.position.set(0, 1.103, 0.332);
-    this.group.add(mouth);
-    for (let i = 0; i < 4; i++) {
-      const fang = new THREE.Mesh(new THREE.ConeGeometry(0.01, 0.028, 4), sharedEnemy.fang);
-      fang.position.set(-0.039 + i * 0.026, 1.101 + (i % 2 ? -0.012 : 0.006), 0.342);
-      fang.rotation.x = Math.PI;
-      this.group.add(fang);
-    }
-    // A red third-eye sigil keeps the mask centred in the dark.
-    const sigil = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), sharedEnemy.eye);
-    sigil.scale.set(0.6, 1.25, 0.35);
-    sigil.position.set(0, 1.36, 0.326);
-    this.group.add(sigil);
-    const cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.09, 0.012), sharedEnemy.eye);
-    cheekL.position.set(-0.14, 1.16, 0.316);
-    cheekL.rotation.z = 0.4;
-    this.group.add(cheekL);
-    const cheekR = cheekL.clone();
-    cheekR.position.x = 0.14;
-    cheekR.rotation.z = -0.4;
-    this.group.add(cheekR);
 
     // Three orbital rings form the "cage" around the spirit.
     this.rings = [];
@@ -411,7 +488,7 @@ class Enemy {
       this.group.position.y = this.baseY + this.deadTime * 0.6;
       this.group.rotation.y += dt * 5;
       if (this.deadTime > 0.6) {
-        scene.remove(this.group);
+        this.dispose();
         this.removed = true;
       }
       return;
@@ -512,9 +589,18 @@ class Enemy {
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.group.traverse((o) => {
+      // Sprites use a shared internal geometry in Three.js, so only meshes own
+      // their geometry here. Shared enemy materials and the warning-ring
+      // geometry survive across waves.
+      if (o.isMesh && o.geometry && !sharedEnemyGeos.has(o.geometry)) o.geometry.dispose();
+      if (!o.material) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) if (m && !sharedEnemyMats.has(m)) m.dispose();
+    });
     scene.remove(this.group);
-    this.bodyMat.dispose();
-    this.metalMat.dispose();
   }
 }
 
@@ -736,6 +822,8 @@ function resetGame() {
   S.vx = 0;
   S.yaw = 0;
   S.moveInput = 0;
+  S.touchMove = 0;
+  S.keys.clear();
   S.historyL.length = 0;
   S.historyR.length = 0;
   S.spinCooldown = 0;
@@ -775,8 +863,15 @@ function startGame() {
 }
 
 function showTitle() {
+  // The title is a clean character vignette: clear leftover oni, FX, combo
+  // banners and hit flashes so returning from a run never leaves debris on it.
+  resetGame();
   setMode('title');
   ui.hud.classList.remove('active');
+  ui.announce.classList.remove('show');
+  ui.toast.classList.remove('show');
+  ui.hitVignette.style.opacity = '0';
+  ui.perfectFlash.style.opacity = '0';
   showScreen(ui.gameover, false);
   showScreen(ui.pause, false);
   showScreen(ui.title, true);
