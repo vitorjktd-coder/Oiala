@@ -2,8 +2,13 @@
 # Build and serve the static game in the foreground for the controller.
 set -euo pipefail
 cd "$(dirname "$0")"
+
 PROJECT_DIR="$(pwd)"
 PORT="${PORT:-3000}"
+if [[ ! "$PORT" =~ ^[1-9][0-9]*$ ]]; then
+  echo "PORT must be a positive integer (got: $PORT)" >&2
+  exit 1
+fi
 export PORT
 
 OPENCODE_WEB_DIR="${OPENCODE_WEB_DIR:-/home/runner/work/_temp/omgithub-web}"
@@ -35,15 +40,17 @@ if [[ ! -x node_modules/.bin/vite || "$installed_hash" != "$deps_hash" ]]; then
   printf '%s' "$deps_hash" > "$deps_stamp"
 fi
 
-# Build only when dist is missing or older than the shipped source.
+# Build only when dist is missing, incomplete, or older than the shipped source.
 needs_build=false
 if [[ ! -f dist/index.html ]]; then
+  needs_build=true
+elif ! grep -qE '(src|href)="[^"]+\.(js|css)"' dist/index.html; then
   needs_build=true
 elif [[ -n "$(find src public index.html package.json package-lock.json -newer dist/index.html -print -quit 2>/dev/null)" ]]; then
   needs_build=true
 fi
 if [[ "$needs_build" == true ]]; then
-  timed 'build static output' node node_modules/vite/bin/vite.js build --base ./
+  timed 'build static output' npm run build
 fi
 
 # Publish the absolute static directory only after index.html exists.
@@ -51,14 +58,16 @@ timed 'write deployment-output.json' node -e '
   const fs = require("node:fs");
   const path = require("node:path");
   const built = path.resolve(process.argv[1]);
+  const project = path.resolve(process.argv[3]);
   if (!fs.existsSync(path.join(built, "index.html"))) {
     console.error(`Missing ${path.join(built, "index.html")}`);
     process.exit(1);
   }
-  fs.writeFileSync(process.argv[2], JSON.stringify({
-    project: path.resolve(process.argv[3]),
-    directory: built,
-  }));
+  if (built !== project && !built.startsWith(project + path.sep)) {
+    console.error(`Built directory is outside the project: ${built}`);
+    process.exit(1);
+  }
+  fs.writeFileSync(process.argv[2], JSON.stringify({ project, directory: built }));
 ' dist "$DEPLOY_OUT" "$PROJECT_DIR"
 
 # Foreground static server; the controller owns the tmux session and port lifecycle.
